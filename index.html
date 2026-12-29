@@ -12,6 +12,34 @@ p{margin:0;color:#b4bac0;text-align:center;padding:0 16px}
 #touch button{font-size:1.5rem;padding:14px 36px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 button{font:inherit;padding:10px 24px;background:#2f6fd0;color:#fff;border:0;border-radius:6px;cursor:pointer}
 button:disabled,#speeds:disabled{opacity:.5}
+/* fits any screen: the field's text size is worked out from the screen's height and width */
+body{min-height:100vh;min-height:100dvh;justify-content:flex-start;gap:8px;padding-top:8px;box-sizing:border-box}
+#speeds{padding:0 12px 4px}
+#screen{min-height:0;font-size:18px;font-size:clamp(10px,min(calc((100dvh - 320px)/17.5),8vw),44px)}
+#touch{position:sticky;bottom:0;margin-top:auto;width:100%;max-width:600px;box-sizing:border-box;gap:12px;padding:8px 12px 12px;background:#14171a}
+#touch button{flex:1;padding:14px 0}
+/* narrow screens (phone held upright): speeds in two rows, hidden during play */
+@media (max-width:600px){
+h1{font-size:1.15rem}
+p{font-size:.85rem}
+#speeds{display:grid;grid-template-columns:repeat(3,auto);gap:0 16px;font-size:.9rem}
+#speeds:disabled,#play:disabled{display:none}
+}
+/* short screens (phone held sideways): arrow buttons go on the left and right */
+@media (max-height:500px) and (min-width:500px){
+body{gap:4px;padding-top:4px}
+h1,h1+p,#speeds:disabled,#play:disabled{display:none}
+#speeds{font-size:.85rem;gap:12px;padding:0 10px}
+#speeds label{padding:2px 0}
+#play{padding:5px 20px}
+#status{font-size:.8rem}
+#screen{font-size:clamp(9px,calc((100dvh - 135px)/17),24px)}
+#speeds:disabled~#screen{font-size:clamp(9px,calc((100dvh - 40px)/15),30px)}
+#touch{position:static;width:0;height:0;padding:0;margin:0}
+#touch button{position:fixed;bottom:12px;width:17vw;height:45vh}
+#left{left:12px}
+#right{right:12px}
+}
 </style></head><body>
 <h1>Cronie's Dodger Ripoff Game</h1>
 <p>Move with the left and right arrow keys, or the buttons. Press X to quit.</p>
@@ -46,6 +74,7 @@ var Module={noInitialRun:true,
  onRuntimeInitialized(){playButton.disabled=false;statusLine.textContent='Ready';},
  print(line){
   if(line.includes('\x1b[2J')){screenBox.textContent='';line=line.replace(/\x1b\[(2J|H)/g,'');}
+  if(!screenBox.textContent&&!line.trim()) return; // skip blank lines above the field
   screenBox.textContent+=line.padEnd(10)+'\n';
   if(line.includes('GAME OVER')) setTimeout(()=>finish('Game over'),0);}};
 playButton.onclick=start;
@@ -1025,7 +1054,7 @@ function asmFunc(imports) {
      HEAP32[($2_1 + 2604 | 0) >> 2] = 0;
      HEAP32[($2_1 + 2600 | 0) >> 2] = 300;
      HEAP32[($2_1 + 2596 | 0) >> 2] = 15;
-     HEAP32[($2_1 + 2592 | 0) >> 2] = 15;
+     HEAP32[($2_1 + 2592 | 0) >> 2] = 18;
      $11_1 = (HEAP32[($2_1 + 2592 | 0) >> 2] | 0 | 0) < (4 | 0) & 1 | 0;
     }
     label$7 : {
