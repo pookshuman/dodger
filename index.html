@@ -40,6 +40,9 @@ h1,h1+p,#speeds:disabled,#play:disabled{display:none}
 #left{left:12px}
 #right{right:12px}
 }
+/* every character gets a box of the same width, so the field lines up in any font */
+#screen .row{display:flex;justify-content:center;height:1.15em}
+#screen .row span{flex:none;width:.64em;display:flex;justify-content:center}
 </style></head><body>
 <h1>Cronie's Dodger Ripoff Game</h1>
 <p>Move with the left and right arrow keys, or the buttons. Press X to quit.</p>
@@ -62,7 +65,7 @@ h1,h1+p,#speeds:disabled,#play:disabled{display:none}
 <script>
 const screenBox=document.getElementById('screen'),playButton=document.getElementById('play');
 const statusLine=document.getElementById('status'),speeds=document.getElementById('speeds');
-let running=false;
+let running=false,fieldWidth=10;
 window.addEventListener('error',(e)=>{statusLine.textContent='Error: '+e.message;});
 window.addEventListener('unhandledrejection',(e)=>{statusLine.textContent='Error: '+e.reason;});
 for(const [id,key] of [['left','D'],['right','C']]) document.getElementById(id).addEventListener('pointerdown',()=>{window.lastKey=key;});
@@ -75,7 +78,12 @@ var Module={noInitialRun:true,
  print(line){
   if(line.includes('\x1b[2J')){screenBox.textContent='';line=line.replace(/\x1b\[(2J|H)/g,'');}
   if(!screenBox.textContent&&!line.trim()) return; // skip blank lines above the field
-  screenBox.textContent+=line.padEnd(10)+'\n';
+  const row=document.createElement('div');row.className='row';
+  if(/^[ .#@X!]*$/.test(line)){ // a row of the field: one box per character
+   fieldWidth=Math.max(fieldWidth,line.length);
+   for(const character of line.padEnd(fieldWidth)){const box=document.createElement('span');box.textContent=character;row.append(box);}
+  }else row.textContent=line; // score and messages
+  screenBox.append(row);
   if(line.includes('GAME OVER')) setTimeout(()=>finish('Game over'),0);}};
 playButton.onclick=start;
 </script>
